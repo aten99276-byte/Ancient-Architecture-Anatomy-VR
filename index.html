@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Анатомия древних сооружений</title>
+  <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
+  <style>
+    body { margin: 0; font-family: Arial, sans-serif; }
+    #intro {
+      position: fixed; z-index: 10; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(#17130fee,#302013ee);
+      color: white; text-align: center;
+    }
+    #panel {
+      max-width: 480px; padding: 30px;
+      background: #292016; border: 1px solid #b58a4b;
+      border-radius: 14px;
+    }
+    button {
+      background: #b58a4b; color: #17130f;
+      padding: 13px 22px; border: 0;
+      border-radius: 7px; cursor: pointer; font-weight: bold;
+    }
+    #hint {
+      position: fixed; z-index: 5; bottom: 15px;
+      left: 15px; color: white; background: #17130fcc;
+      padding: 12px; border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+
+<div id="intro">
+  <div id="panel">
+    <h1>АНАТОМИЯ ДРЕВНИХ СООРУЖЕНИЙ</h1>
+    <p>Образовательная историческая VR-игра</p>
+    <p>Исследуй архитектуру Египта, Греции, Рима и Средневековья.</p>
+    <button onclick="startGame()">Начать исследование</button>
+  </div>
+</div>
+
+<div id="hint">WASD — движение | Мышь — осмотр | E — изучить</div>
+
+<a-scene
+  renderer="colorManagement: true; physicallyCorrectLights: true"
+  shadow="type: pcfsoft"
+  background="color: #b7a18a"
+  vr-mode-ui="enabled: true">
+
+  <a-assets>
+    <a-mixin id="stone"
+      material="color: #b6a080; roughness: 0.95"
+      shadow="cast: true; receive: true">
+    </a-mixin>
+  </a-assets>
+
+  <!-- Освещение -->
+  <a-entity light="type: ambient; intensity: 0.7"></a-entity>
+  <a-entity light="type: directional; intensity: 1.4; castShadow: true"
+            position="-8 12 6"></a-entity>
+
+  <!-- Пол -->
+  <a-plane rotation="-90 0 0" width="100" height="100"
+           material="color: #8a725a; roughness: 1"
+           shadow="receive: true"></a-plane>
+
+  <!-- Центральный зал -->
+  <a-cylinder position="0 0.1 0" radius="12" height="0.2"
+              material="color: #9a8063"></a-cylinder>
+
+  <a-cylinder position="0 5 -12" radius="0.5" height="10"
+              mixin="stone"></a-cylinder>
+  <a-cylinder position="-8 5 -8" radius="0.5" height="10"
+              mixin="stone"></a-cylinder>
+  <a-cylinder position="8 5 -8" radius="0.5" height="10"
+              mixin="stone"></a-cylinder>
+  <a-cylinder position="-8 5 8" radius="0.5" height="10"
+              mixin="stone"></a-cylinder>
+  <a-cylinder position="8 5 8" radius="0.5" height="10"
+              mixin="stone"></a-cylinder>
+
+  <!-- Стены академии -->
+  <a-box position="0 5 -13" width="28" height="10" depth="1"
+         material="color: #80684f"></a-box>
+  <a-box position="-13 5 0" width="1" height="10" depth="28"
+         material="color: #80684f"></a-box>
+  <a-box position="13 5 0" width="1" height="10" depth="28"
+         material="color: #80684f"></a-box>
+
+  <!-- Пирамида Хеопса -->
+  <a-entity id="pyramid" position="-7 0 -5"
+            class="interactive" data-info="Великая пирамида Хеопса">
+    <a-cone position="0 3 0" radius-bottom="3.4" radius-top="0"
+            height="6" segments-radial="4"
+            rotation="0 45 0"
+            material="color: #d5b77f; roughness: 1"
+            shadow="cast: true"></a-cone>
+    <a-cylinder position="0 0.15 0" radius="3.5" height="0.3"
+                material="color: #b79a70"></a-cylinder>
+  </a-entity>
+
+  <!-- Греческий храм -->
+  <a-entity id="parthenon" position="7 0 -5"
+            class="interactive" data-info="Парфенон">
+    <a-box position="0 2.8 0" width="7" height="0.7" depth="4"
+           material="color: #d2c3a5"></a-box>
+    <a-box position="0 4.8 0" width="7.4" height="0.5" depth="4.4"
+           material="color: #e0d1b5"></a-box>
+    <a-cone position="0 5.8 0" radius-bottom="4" radius-top="0"
+            height="2" segments-radial="3"
+            rotation="0 30 0"
+            material="color: #c7b79b"></a-cone>
+    <a-cylinder position="-2.8 1.7 1.5" radius="0.28" height="3.4"
+                material="color: #e4d8c1"></a-cylinder>
+    <a-cylinder position="-0.9 1.7 1.5" radius="0.28" height="3.4"
+                material="color: #e4d8c1"></a-cylinder>
+    <a-cylinder position="0.9 1.7 1.5" radius="0.28" height="3.4"
+                material="color: #e4d8c1"></a-cylinder>
+    <a-cylinder position="2.8 1.7 1.5" radius="0.28" height="3.4"
+                material="color: #e4d8c1"></a-cylinder>
+  </a-entity>
+
+  <!-- Информационная надпись -->
+  <a-text value="АКАДЕМИЯ ДРЕВНЕЙ АРХИТЕКТУРЫ"
+          position="0 8 -11" align="center"
+          color="#f1d5a0" width="15"></a-text>
+
+  <a-text value="ЕГИПЕТ" position="-7 7 -5"
+          align="center" color="#fff0c8" width="7"></a-text>
+  <a-text value="ГРЕЦИЯ" position="7 7 -5"
+          align="center" color="#fff0c8" width="7"></a-text>
+
+  <!-- Игрок -->
+  <a-entity id="player" position="0 0 10">
+    <a-camera position="0 1.6 0" look-controls wasd-controls>
+      <a-cursor color="#d5ad69" fuse="false"></a-cursor>
+    </a-camera>
+  </a-entity>
+
+</a-scene>
+
+<script>
+  function startGame() {
+    document.getElementById("intro").style.display = "none";
+  }
+
+  document.addEventListener("keydown", function(event) {
+    if (event.key.toLowerCase() === "e") {
+      const scene = document.querySelector("a-scene");
+      const camera = scene.camera;
+      if (!camera) return;
+
+      const origin = new THREE.Vector3();
+      const direction = new THREE.Vector3();
+      camera.getWorldPosition(origin);
+      camera.getWorldDirection(direction);
+
+      const raycaster = new THREE.Raycaster(origin, direction, 0, 12);
+      const objects = [];
+      scene.querySelectorAll(".interactive").forEach(el => {
+        el.object3D.traverse(obj => {
+          if (obj.isMesh) objects.push(obj);
+        });
+      });
+
+      const hits = raycaster.intersectObjects(objects, false);
+      if (hits.length) {
+        const parent = hits[0].object.el;
+        const target = parent && parent.closest(".interactive");
+        if (target) alert(target.getAttribute("data-info"));
+      }
+    }
+  });
+</script>
+
+</body>
+</html>
