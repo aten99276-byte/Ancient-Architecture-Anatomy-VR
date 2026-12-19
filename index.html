@@ -4,456 +4,625 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Анатомия древних сооружений VR</title>
-
+<title>Анатомия древних сооружений — VR</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 
 <style>
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #17130f;
-}
-
-#intro {
-  position: fixed;
-  inset: 0;
-  z-index: 20;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(#17130fee,#302013ee);
-  color: white;
-  text-align: center;
-}
-
-#introPanel {
-  max-width: 500px;
-  padding: 35px;
-  background: #292016;
-  border: 1px solid #b58a4b;
-  border-radius: 14px;
-}
-
-button {
-  background: #b58a4b;
-  color: #17130f;
-  border: 0;
-  border-radius: 6px;
-  padding: 11px 15px;
-  margin: 4px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-button:hover {
-  background: #e0bd7e;
-}
-
-#controls {
-  position: fixed;
-  z-index: 10;
-  top: 12px;
-  left: 12px;
-  max-width: 340px;
-  padding: 12px;
-  color: white;
-  background: #17130fe8;
-  border: 1px solid #9c7848;
-  border-radius: 9px;
-}
-
-#controls h3 {
-  margin: 4px 0 8px;
-  color: #e4c28c;
-}
-
-#description {
-  margin-top: 10px;
-  padding: 9px;
-  background: #403020;
-  border-radius: 6px;
-  line-height: 1.4;
-  font-size: 13px;
-}
-
-#hint {
-  position: fixed;
-  z-index: 5;
-  bottom: 12px;
-  left: 12px;
-  color: white;
-  background: #17130fdd;
-  padding: 10px;
-  border-radius: 7px;
-}
-
-.hidden { display: none !important; }
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#17130f;color:#fff}
+button{border:1px solid #b99762;background:#9c7848;color:white;padding:10px 13px;border-radius:6px;cursor:pointer;margin:3px}
+button:hover{background:#bd985e}
+button:disabled{opacity:.4;cursor:not-allowed}
+#menu,#modal{position:fixed;z-index:20;inset:0;background:#100d0bea;display:flex;align-items:center;justify-content:center;padding:15px}
+.window{background:#292117;border:1px solid #b99762;border-radius:12px;padding:24px;max-width:650px;width:100%;max-height:90vh;overflow:auto}
+h1,h2,h3{color:#e5c58f}
+#hud{position:fixed;z-index:10;top:10px;left:10px;width:310px;max-width:calc(100vw - 20px);background:#17130fe8;border:1px solid #92734b;border-radius:9px;padding:12px}
+#hud h3{margin:0 0 8px}
+#hud button{font-size:12px}
+#status{font-size:13px;color:#e6d2af;margin-top:7px}
+#hint{position:fixed;z-index:5;bottom:10px;left:10px;background:#17130fe8;padding:10px;border-radius:7px;font-size:12px}
+#modal{display:none}
+#modal .window{max-width:520px}
+#modalText{line-height:1.5}
+#answers button{display:block;width:100%;text-align:left;margin:7px 0}
+#progress{height:7px;background:#54432e;border-radius:10px;overflow:hidden;margin:8px 0}
+#progressBar{height:100%;width:0;background:#d5ad69}
+.small{font-size:13px;color:#d6c3a4}
+.hidden{display:none!important}
 </style>
 </head>
 
 <body>
 
-<div id="intro">
-  <div id="introPanel">
-    <h1>АНАТОМИЯ ДРЕВНИХ СООРУЖЕНИЙ</h1>
-    <h2>Великая пирамида Хеопса</h2>
-    <p>Исследуй архитектуру Древнего Египта.</p>
-    <p>Изучи внутренние камеры, коридоры и этапы строительства.</p>
-    <button onclick="startGame()">Начать исследование</button>
-  </div>
+<div id="menu">
+ <div class="window">
+  <h1>АНАТОМИЯ ДРЕВНИХ СООРУЖЕНИЙ</h1>
+  <h3>Образовательная 3D VR-игра</h3>
+  <p>Стань исследователем древней архитектуры. Изучай устройство исторических зданий, открывай их внутренние помещения, наблюдай строительство и проверяй свои знания.</p>
+  <p class="small">Доступны пять исторических сооружений, интерактивные экспонаты, тесты и достижения.</p>
+  <button onclick="startGame()">Начать исследование</button>
+  <button onclick="showAchievements()">Мои достижения</button>
+  <button onclick="openQuiz()">Тестирование</button>
+ </div>
 </div>
 
-<div id="controls">
-  <h3>ПИРАМИДА ХЕОПСА</h3>
-
-  <button onclick="showOutside()">Снаружи</button>
-  <button onclick="showInside()">Внутри</button>
-  <button onclick="nextStage()">Строительство</button>
-  <button onclick="resetPyramid()">Сброс</button>
-
-  <div id="description">
-    Режим внешнего осмотра. Изучи пирамиду.
-  </div>
+<div id="hud" class="hidden">
+ <h3>ИССЛЕДОВАТЕЛЬСКАЯ АКАДЕМИЯ</h3>
+ <div id="currentName">Центральный зал</div>
+ <div id="status">Уровень 1 · Ученик археолога</div>
+ <div id="progress"><div id="progressBar"></div></div>
+ <div>
+  <button onclick="selectBuilding('pyramid')">Пирамида</button>
+  <button onclick="selectBuilding('temple')">Храм</button>
+  <button onclick="selectBuilding('parthenon')">Парфенон</button>
+  <button onclick="selectBuilding('colosseum')">Колизей</button>
+  <button onclick="selectBuilding('castle')">Замок</button>
+ </div>
+ <div>
+  <button onclick="toggleCutaway()">Разрез здания</button>
+  <button onclick="construction()">Строительство</button>
+  <button onclick="openQuiz()">Тест</button>
+  <button onclick="showAchievements()">Награды</button>
+ </div>
+ <div class="small" id="description">Выбери историческое сооружение.</div>
+ <button onclick="backToMenu()">Главное меню</button>
 </div>
 
-<div id="hint">
-  WASD — движение | Мышь — осмотр | VR — кнопка очков
+<div id="modal">
+ <div class="window">
+  <h2 id="modalTitle">Информация</h2>
+  <div id="modalText"></div>
+  <div id="answers"></div>
+  <button id="closeModal" onclick="closeModal()">Закрыть</button>
+ </div>
+</div>
+
+<div id="hint" class="hidden">
+ WASD — движение · Мышь — осмотр · Нажми на объект для изучения · VR — кнопка в правом нижнем углу
 </div>
 
 <a-scene
-  renderer="colorManagement: true; physicallyCorrectLights: true"
-  shadow="type: pcfsoft"
-  background="color: #b7a18a"
-  vr-mode-ui="enabled: true">
+ id="scene"
+ renderer="colorManagement:true; physicallyCorrectLights:true"
+ shadow="type:pcfsoft"
+ vr-mode-ui="enabled:true"
+ background="color:#c1a17c">
 
-  <a-entity light="type: ambient; intensity: 0.65"></a-entity>
+ <a-assets>
+  <a-mixin id="stone" material="color:#bca17a; roughness:0.95"></a-mixin>
+ </a-assets>
 
-  <a-entity
-    light="type: directional; intensity: 1.7; castShadow: true"
-    position="-8 15 8">
-  </a-entity>
+ <a-entity light="type:ambient;intensity:0.75"></a-entity>
+ <a-entity light="type:directional;intensity:1.5;castShadow:true" position="-10 18 10"></a-entity>
 
-  <a-entity
-    light="type: point; intensity: 1.5; distance: 20"
-    position="-7 5 -5">
-  </a-entity>
+ <a-sky color="#bba181"></a-sky>
 
-  <!-- Земля -->
-  <a-plane
-    rotation="-90 0 0"
-    width="150"
-    height="150"
-    material="color: #a18a6b; roughness: 1"
-    shadow="receive: true">
-  </a-plane>
+ <!-- Территория академии -->
+ <a-plane rotation="-90 0 0" width="180" height="180"
+          material="color:#9b8060;roughness:1" shadow="receive:true"></a-plane>
 
-  <!-- Пустыня -->
-  <a-sky color="#c8ad88"></a-sky>
+ <a-cylinder position="0 .1 0" radius="14" height=".2"
+             material="color:#79634b"></a-cylinder>
 
-  <!-- Далёкие скалистые холмы -->
-  <a-dodecahedron
-    position="-25 2 -35"
-    radius="12"
-    material="color: #80694f">
-  </a-dodecahedron>
+ <a-text value="АКАДЕМИЯ ДРЕВНЕЙ АРХИТЕКТУРЫ"
+         position="0 8 -13" align="center" width="17"
+         color="#fff0ce"></a-text>
 
-  <a-dodecahedron
-    position="25 2 -40"
-    radius="15"
-    material="color: #927655">
-  </a-dodecahedron>
+ <!-- Центральные колонны -->
+ <a-cylinder position="-10 4 -10" radius=".45" height="8" material="color:#d0b995"></a-cylinder>
+ <a-cylinder position="10 4 -10" radius=".45" height="8" material="color:#d0b995"></a-cylinder>
+ <a-cylinder position="-10 4 10" radius=".45" height="8" material="color:#d0b995"></a-cylinder>
+ <a-cylinder position="10 4 10" radius=".45" height="8" material="color:#d0b995"></a-cylinder>
 
-  <!-- Платформа -->
-  <a-cylinder
-    position="-7 0.1 -5"
-    radius="8"
-    height="0.3"
-    material="color: #8a7355">
-  </a-cylinder>
+ <!-- Стены академии -->
+ <a-box position="0 5 -15" width="30" height="10" depth="1" material="color:#806b52"></a-box>
+ <a-box position="-15 5 0" width="1" height="10" depth="30" material="color:#806b52"></a-box>
+ <a-box position="15 5 0" width="1" height="10" depth="30" material="color:#806b52"></a-box>
 
-  <!-- Пирамида создаётся программно -->
-  <a-entity id="pyramidRoot" position="-7 0.25 -5"></a-entity>
+ <!-- Место построения моделей -->
+ <a-entity id="world"></a-entity>
 
-  <!-- Греческий храм -->
-  <a-entity position="12 0 -12">
-    <a-box position="0 0.3 0" width="9" height="0.6" depth="6"
-           material="color: #c5b69c"></a-box>
-
-    <a-box position="0 4.3 0" width="9" height="0.7" depth="6"
-           material="color: #d8c9ae"></a-box>
-
-    <a-cone position="0 5.5 0"
-            radius-bottom="5"
-            radius-top="0"
-            height="2.5"
-            segments-radial="3"
-            rotation="0 30 0"
-            material="color: #b6a68c">
-    </a-cone>
-
-    <a-cylinder position="-3 2.3 2"
-                 radius="0.35" height="4"
-                 material="color: #e0d3bc"></a-cylinder>
-    <a-cylinder position="-1 2.3 2"
-                 radius="0.35" height="4"
-                 material="color: #e0d3bc"></a-cylinder>
-    <a-cylinder position="1 2.3 2"
-                 radius="0.35" height="4"
-                 material="color: #e0d3bc"></a-cylinder>
-    <a-cylinder position="3 2.3 2"
-                 radius="0.35" height="4"
-                 material="color: #e0d3bc"></a-cylinder>
-  </a-entity>
-
-  <!-- Игрок -->
-  <a-entity id="player" position="-7 0 10">
-    <a-camera
-      position="0 1.6 0"
-      look-controls
-      wasd-controls>
-      <a-cursor
-        color="#e5bd76"
-        fuse="false">
-      </a-cursor>
-    </a-camera>
-  </a-entity>
+ <!-- Игрок -->
+ <a-entity id="player" position="0 0 10">
+  <a-camera position="0 1.6 0" wasd-controls look-controls>
+   <a-cursor color="#e8c17d" fuse="false"
+             raycaster="objects:.clickable;far:30"></a-cursor>
+  </a-camera>
+ </a-entity>
 
 </a-scene>
 
 <script>
-const root = document.getElementById("pyramidRoot");
-const description = document.getElementById("description");
+/* ---------------- СОХРАНЕНИЕ ---------------- */
 
-let courses = [];
-let frontWalls = [];
-let interiorGroup;
-let currentStage = 14;
-let insideMode = false;
+const saveKey = "ancientArchitectureGame";
+let data = JSON.parse(localStorage.getItem(saveKey) || "{}");
 
-const stoneColors = [
-  "#c9ad7d",
-  "#bfa276",
-  "#d0b587",
-  "#b89a6d",
-  "#d5bc91"
-];
+data.points = data.points || 0;
+data.visited = data.visited || [];
+data.learned = data.learned || [];
+data.achievements = data.achievements || [];
+data.tests = data.tests || {};
+data.stage = data.stage || 0;
 
-function makeBox(parent, x, y, z, w, h, d, color) {
-  const geometry = new THREE.BoxGeometry(w, h, d);
-
-  const material = new THREE.MeshStandardMaterial({
-    color: color,
-    roughness: 0.95
-  });
-
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.position.set(x, y, z);
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
-  parent.add(mesh);
-  return mesh;
+function save(){
+ localStorage.setItem(saveKey,JSON.stringify(data));
+ updateHUD();
 }
 
-// Создание каменных рядов пирамиды
-function buildPyramid() {
-  for (let i = 0; i < 14; i++) {
-    const group = new THREE.Group();
-    const width = 10 - i * 0.62;
-    const height = 0.55;
-    const thickness = 0.55;
-    const y = i * height + height / 2;
-    const color = stoneColors[i % stoneColors.length];
+function updateHUD(){
+ const levels=[
+  "Ученик археолога",
+  "Исследователь",
+  "Знаток архитектуры",
+  "Исторический эксперт",
+  "Великий исследователь"
+ ];
+ const level=Math.min(4,Math.floor(data.points/100));
+ document.getElementById("status").textContent=
+  "Уровень "+(level+1)+" · "+levels[level]+" · "+data.points+" очков";
+ document.getElementById("progressBar").style.width=(data.points%100)+"%";
+}
 
-    // Левая стена
-    makeBox(group,
-      -width / 2 + thickness / 2,
-      y, 0,
-      thickness, height, width,
-      color
-    );
+/* ---------------- ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ---------------- */
 
-    // Правая стена
-    makeBox(group,
-      width / 2 - thickness / 2,
-      y, 0,
-      thickness, height, width,
-      color
-    );
+const world=document.getElementById("world");
+const scene=document.querySelector("a-scene");
 
-    // Задняя стена
-    makeBox(group,
-      0, y,
-      -width / 2 + thickness / 2,
-      width, height, thickness,
-      color
-    );
+function entity(tag,attrs,parent){
+ const el=document.createElement(tag);
+ for(const key in attrs) el.setAttribute(key,attrs[key]);
+ (parent||world).appendChild(el);
+ return el;
+}
 
-    // Передняя стена — отдельная, чтобы её можно было открыть
-    const front = new THREE.Group();
+function box(parent,x,y,z,w,h,d,color,info){
+ const el=entity("a-box",{
+  position:`${x} ${y} ${z}`,
+  width:w,height:h,depth:d,
+  material:`color:${color};roughness:.95`,
+  shadow:"cast:true;receive:true"
+ },parent);
+ if(info){
+  el.classList.add("clickable");
+  el.dataset.info=info;
+  el.addEventListener("click",()=>showInfo(info));
+ }
+ return el;
+}
 
-    makeBox(front,
-      0, y,
-      width / 2 - thickness / 2,
-      width, height, thickness,
-      color
-    );
+function cylinder(parent,x,y,z,r,h,color,info){
+ const el=entity("a-cylinder",{
+  position:`${x} ${y} ${z}`,
+  radius:r,height:h,
+  material:`color:${color};roughness:.95`,
+  shadow:"cast:true;receive:true"
+ },parent);
+ if(info){
+  el.classList.add("clickable");
+  el.dataset.info=info;
+  el.addEventListener("click",()=>showInfo(info));
+ }
+ return el;
+}
 
-    group.add(front);
-    frontWalls.push(front);
+function text(parent,value,x,y,z,color="#fff0d0"){
+ return entity("a-text",{
+  value,position:`${x} ${y} ${z}`,
+  align:"center",width:7,color
+ },parent);
+}
 
-    root.object3D.add(group);
-    courses.push(group);
+function group(name,x,z){
+ const g=entity("a-entity",{position:`${x} 0 ${z}`});
+ g.dataset.name=name;
+ return g;
+}
+
+/* ---------------- ПИРАМИДА ХЕОПСА ---------------- */
+
+const pyramid=group("Пирамида Хеопса",-9,-7);
+const pyramidLayers=[];
+const pyramidFront=[];
+const pyramidInside=[];
+
+function buildPyramid(){
+ for(let i=0;i<12;i++){
+  const width=10-i*.72;
+  const row=entity("a-entity",{position:`0 ${i*.55} 0`},pyramid);
+  const color=["#c9ad7d","#b99c70","#d2b88d","#bca079"][i%4];
+
+  box(row,-width/2,0,0,.55,.55,width,color,
+      "Каменная кладка пирамиды. Каменные блоки укладывались рядами.");
+  box(row,width/2,0,0,.55,.55,width,color,
+      "Боковая каменная кладка пирамиды.");
+  box(row,0,0,-width/2,width,.55,.55,color,
+      "Задняя часть каменной кладки.");
+
+  const front=box(row,0,0,width/2,width,.55,.55,color,
+      "Передняя сторона пирамиды.");
+  pyramidFront.push(front);
+  pyramidLayers.push(row);
+ }
+
+ text(pyramid,"ПИРАМИДА ХЕОПСА",0,7,0);
+
+ // Внутренний коридор
+ const inside=entity("a-entity",{visible:false},pyramid);
+ pyramidInside.push(inside);
+
+ box(inside,0,1.1,0,1.5,.2,7,"#8e7556",
+     "Нисходящий коридор — часть внутренней системы проходов.");
+ box(inside,-.8,1.7,0,.2,1.2,7,"#92795d",
+     "Каменная стена коридора.");
+ box(inside,.8,1.7,0,.2,1.2,7,"#92795d",
+     "Каменная стена коридора.");
+ box(inside,0,2.3,0,1.8,.2,7,"#a68a65",
+     "Каменное перекрытие прохода.");
+
+ // Большая галерея
+ box(inside,0,3,-2,1.8,.2,3,"#c4a77d",
+     "Большая галерея — высокий наклонный проход внутри пирамиды.");
+
+ // Камера фараона
+ box(inside,0,1.2,-5,4,.2,3,"#a88c68",
+     "Камера фараона — помещение внутри пирамиды.");
+ box(inside,-2,2,-5,.2,1.6,3,"#9a8060");
+ box(inside,2,2,-5,.2,1.6,3,"#9a8060");
+ box(inside,0,2.8,-5,4,.2,3,"#9a8060");
+ box(inside,0,1.6,-5,1.7,.8,.9,"#75634f",
+     "Каменный саркофаг в камере фараона.");
+
+ // Дополнительная камера
+ box(inside,0,-.5,5,3,.2,3,"#78644e",
+     "Подземная камера — помещение, высеченное в скальной породе.");
+}
+
+buildPyramid();
+
+/* ---------------- ЕГИПЕТСКИЙ ХРАМ ---------------- */
+
+const temple=group("Египетский храм",8,-7);
+
+function buildTemple(){
+ box(temple,0,.25,0,9,.5,6,"#b99d73",
+     "Основание храма.");
+ box(temple,0,4,-2,9,.8,1,"#c4a77d",
+     "Массивные пилоны — монументальные входные сооружения.");
+ box(temple,0,2.2,-2.3,2.2,3,.3,"#6e5033",
+     "Входные ворота храма.");
+ for(let i=-3;i<=3;i+=1.5){
+  cylinder(temple,i,2,1,.35,4,"#c9ad7d",
+          "Колонна гипостильного зала.");
+  cylinder(temple,i,4.1,1,.55,.35,"#9b805b",
+          "Капитель колонны.");
+ }
+ box(temple,0,4,2,9,.5,5,"#bda17a",
+     "Каменная кровля и перекрытие храма.");
+ text(temple,"ЕГИПЕТСКИЙ ХРАМ",0,6,0);
+}
+
+/* ---------------- ПАРФЕНОН ---------------- */
+
+const parthenon=group("Парфенон",-9,12);
+
+function buildParthenon(){
+ box(parthenon,0,.3,0,9,.6,6,"#d2c4a7",
+     "Ступенчатое основание Парфенона.");
+ box(parthenon,0,4,0,9,.6,6,"#ded0b5",
+     "Архитрав — горизонтальная балка над колоннами.");
+ for(let x=-3.5;x<=3.6;x+=1.4){
+  cylinder(parthenon,x,2,2.3,.35,3.5,"#e0d4bd",
+           "Дорическая колонна Парфенона.");
+  cylinder(parthenon,x,3.8,2.3,.5,.3,"#c6b79b",
+           "Капитель дорической колонны.");
+ }
+ box(parthenon,0,5,0,9,.4,6,"#c5b79c",
+     "Кровля древнегреческого храма.");
+ text(parthenon,"ПАРФЕНОН",0,6,0);
+}
+
+/* ---------------- КОЛИЗЕЙ ---------------- */
+
+const colosseum=group("Колизей",9,12);
+
+function buildColosseum(){
+ const ring=entity("a-torus",{
+  position:"0 1.8 0",
+  radius:4,
+  radiusTubular:.5,
+  material:"color:#b9a17e;roughness:.95"
+ },colosseum);
+
+ const ring2=entity("a-torus",{
+  position:"0 3.4 0",
+  radius:4,
+  radiusTubular:.45,
+  material:"color:#c3aa83"
+ },colosseum);
+
+ cylinder(colosseum,0,.2,0,4,.4,"#8c7455",
+          "Основание амфитеатра.");
+ cylinder(colosseum,0,1,0,3,.4,"#b9a17e",
+          "Арена Колизея.");
+ for(let i=0;i<16;i++){
+  const a=i*Math.PI/8;
+  const x=Math.cos(a)*4;
+  const z=Math.sin(a)*4;
+  cylinder(colosseum,x,1.8,z,.23,3.2,"#c2a982",
+           "Архитектурная опора наружного яруса.");
+ }
+ text(colosseum,"КОЛИЗЕЙ",0,6,0);
+}
+
+/* ---------------- СРЕДНЕВЕКОВЫЙ ЗАМОК ---------------- */
+
+const castle=group("Средневековый замок",0,27);
+
+function buildCastle(){
+ box(castle,0,2,0,10,4,1,"#93816a",
+     "Крепостная стена.");
+ box(castle,-5,2,0,1,4,8,"#9c896f",
+     "Каменная крепостная стена.");
+ box(castle,5,2,0,1,4,8,"#9c896f",
+     "Каменная крепостная стена.");
+ box(castle,0,.2,0,10,.4,8,"#a38b6b",
+     "Каменный фундамент замка.");
+
+ for(const x of [-5,5]){
+  for(const z of [-3,3]){
+   cylinder(castle,x,3,z,.9,6,"#89745d",
+            "Защитная башня замка.");
+   cylinder(castle,x,6.4,z,1.1,.4,"#675440",
+            "Верхняя площадка башни.");
   }
+ }
+ box(castle,0,1.5,4,2.5,3,.4,"#624a32",
+     "Главные ворота замка.");
+ text(castle,"СРЕДНЕВЕКОВЫЙ ЗАМОК",0,8,0);
 }
 
-// Внутренние помещения
-function buildInterior() {
-  interiorGroup = new THREE.Group();
+buildTemple();
+buildParthenon();
+buildColosseum();
+buildCastle();
 
-  const stone = "#92795c";
-  const floor = "#c1a47b";
+/* ---------------- ПЕРЕКЛЮЧЕНИЕ СООРУЖЕНИЙ ---------------- */
 
-  // Главный внутренний коридор
-  makeBox(interiorGroup, 0, 1.2, 1.4,
-    1.5, 0.2, 6, floor);
+const buildings={
+ pyramid:{el:pyramid,name:"Пирамида Хеопса",
+ info:"Великая пирамида Хеопса — древнеегипетское царское сооружение в Гизе. Изучай её кладку, внутренние коридоры и камеры."},
+ temple:{el:temple,name:"Древнеегипетский храм",
+ info:"Египетские храмы были религиозными и общественными центрами. Изучай пилоны, колонны, дворы и святилища."},
+ parthenon:{el:parthenon,name:"Парфенон",
+ info:"Парфенон — храм Афины на Акрополе в Афинах. Его архитектура относится к дорическому ордеру."},
+ colosseum:{el:colosseum,name:"Колизей",
+ info:"Колизей — римский амфитеатр. Изучай арки, ярусы, арену и систему проходов."},
+ castle:{el:castle,name:"Средневековый замок",
+ info:"Каменные замки служили резиденциями и оборонительными сооружениями. Изучай башни, стены и ворота."}
+};
 
-  makeBox(interiorGroup, -0.8, 1.8, 1.4,
-    0.2, 1.2, 6, stone);
+let active="pyramid";
 
-  makeBox(interiorGroup, 0.8, 1.8, 1.4,
-    0.2, 1.2, 6, stone);
-
-  makeBox(interiorGroup, 0, 2.4, 1.4,
-    1.8, 0.2, 6, stone);
-
-  // Большая галерея
-  const gallery = makeBox(
-    interiorGroup, 0, 3.1, -1.1,
-    1.5, 0.2, 3.5, "#a58a65"
-  );
-  gallery.rotation.x = -0.25;
-
-  // Камера фараона
-  makeBox(interiorGroup, 0, 1.2, -3.2,
-    3.2, 0.2, 3.5, floor);
-
-  makeBox(interiorGroup, -1.6, 2, -3.2,
-    0.2, 1.6, 3.5, stone);
-
-  makeBox(interiorGroup, 1.6, 2, -3.2,
-    0.2, 1.6, 3.5, stone);
-
-  makeBox(interiorGroup, 0, 2.8, -3.2,
-    3.2, 0.2, 3.5, stone);
-
-  makeBox(interiorGroup, 0, 1.5, -4.9,
-    3.2, 0.8, 0.2, stone);
-
-  // Саркофаг
-  makeBox(interiorGroup, 0, 1.65, -3.2,
-    1.6, 0.65, 0.8, "#806e56");
-
-  // Подземная камера
-  makeBox(interiorGroup, 0, -1.1, 0,
-    3, 0.2, 3, "#78634d");
-
-  // Информационная подсветка
-  const light = new THREE.PointLight(0xffc078, 2, 12);
-  light.position.set(0, 2, -2);
-  interiorGroup.add(light);
-
-  root.object3D.add(interiorGroup);
-  interiorGroup.visible = false;
+function selectBuilding(id){
+ active=id;
+ for(const key in buildings){
+  buildings[key].el.setAttribute("visible",key===id);
+ }
+ document.getElementById("currentName").textContent=buildings[id].name;
+ document.getElementById("description").textContent=buildings[id].info;
+ if(!data.visited.includes(id)){
+  data.visited.push(id);
+  data.points+=10;
+  checkAchievements();
+  save();
+ }
+ showOutside();
 }
 
-// Управление режимами
-function showOutside() {
-  insideMode = false;
-
-  frontWalls.forEach(wall => wall.visible = true);
-  interiorGroup.visible = false;
-
-  description.innerHTML =
-    "Внешний вид пирамиды. Осмотри каменные блоки и форму сооружения.";
-
-  courses.forEach(course => course.visible = true);
-  currentStage = 14;
+function showOutside(){
+ if(active==="pyramid"){
+  pyramidFront.forEach(x=>x.setAttribute("visible",true));
+  pyramidInside.forEach(x=>x.setAttribute("visible",false));
+ }
+ document.getElementById("description").textContent=
+ "Внешний осмотр: нажимай на элементы сооружения, чтобы изучить их.";
 }
 
-function showInside() {
-  insideMode = true;
-
-  frontWalls.forEach(wall => wall.visible = false);
-  interiorGroup.visible = true;
-
-  courses.forEach(course => course.visible = true);
-
-  description.innerHTML =
-    "Внутренний разрез: исследуй коридор, Большую галерею и камеру фараона.";
+function toggleCutaway(){
+ if(active!=="pyramid"){
+  showInfo("Режим архитектурного разреза для этого сооружения будет доступен в следующей версии. Сейчас изучай его отдельные элементы.");
+  return;
+ }
+ const inside=pyramidInside[0];
+ const visible=inside.getAttribute("visible");
+ inside.setAttribute("visible",!visible);
+ pyramidFront.forEach(x=>x.setAttribute("visible",visible));
+ document.getElementById("description").textContent=visible?
+ "Внутреннее устройство пирамиды открыто. Нажимай на элементы для изучения.":
+ "Внешний вид пирамиды восстановлен.";
 }
 
-// Этапы строительства
-const stages = [
-  "Этап 1. Подготовка площадки и выравнивание основания.",
-  "Этап 2. Начало укладки первых каменных блоков.",
-  "Этап 3. Возведение нижних рядов каменной кладки.",
-  "Этап 4. Постепенное сужение конструкции к вершине.",
-  "Этап 5. Создание верхних рядов и завершение формы.",
-  "Этап 6. Завершённая каменная конструкция пирамиды."
+/* ---------------- СТРОИТЕЛЬСТВО ---------------- */
+
+function construction(){
+ if(active!=="pyramid"){
+  showInfo("Поэтапная анимация строительства сейчас реализована для пирамиды Хеопса.");
+  return;
+ }
+ pyramidInside[0].setAttribute("visible",false);
+ pyramidFront.forEach(x=>x.setAttribute("visible",true));
+
+ data.stage=(data.stage%12)+1;
+ pyramidLayers.forEach((layer,i)=>{
+  layer.setAttribute("visible",i<data.stage);
+ });
+ document.getElementById("description").textContent=
+ "Этап строительства: "+data.stage+" из 12. Каменные ряды постепенно возводятся от основания к вершине.";
+ if(data.stage===12){
+  data.points+=20;
+  checkAchievements();
+  save();
+  showInfo("Строительство модели завершено! Ты получил 20 очков исследователя.");
+ }
+}
+
+/* ---------------- ИНФОРМАЦИОННЫЕ ОКНА ---------------- */
+
+function showInfo(info){
+ document.getElementById("modalTitle").textContent="Архитектурное исследование";
+ document.getElementById("modalText").textContent=info;
+ document.getElementById("answers").innerHTML="";
+ document.getElementById("closeModal").style.display="inline-block";
+ document.getElementById("modal").style.display="flex";
+ if(!data.learned.includes(info)){
+  data.learned.push(info);
+  data.points+=2;
+  checkAchievements();
+  save();
+ }
+}
+
+function closeModal(){
+ document.getElementById("modal").style.display="none";
+}
+
+/* ---------------- ТЕСТЫ ---------------- */
+
+const quizQuestions=[
+ {building:"pyramid",q:"Для чего предназначалась Великая пирамида Хеопса?",a:["Для царского погребения","Для торговли","Для театральных представлений","Для военных тренировок"],correct:0,why:"Пирамида была царской гробницей."},
+ {building:"pyramid",q:"Как называется большая наклонная галерея внутри пирамиды?",a:["Гипостильный зал","Большая галерея","Форум","Перистиль"],correct:1,why:"Большая галерея — важная часть внутренней системы пирамиды."},
+ {building:"temple",q:"Что такое пилоны египетского храма?",a:["Входные массивные сооружения","Подземные комнаты","Крыши домов","Мосты"],correct:0,why:"Пилоны образуют монументальный вход в храм."},
+ {building:"temple",q:"Как называется зал с множеством колонн?",a:["Арена","Камера","Гипостильный зал","Форум"],correct:2,why:"Гипостильный зал — помещение с многочисленными колоннами."},
+ {building:"parthenon",q:"К какому архитектурному ордеру относится Парфенон?",a:["Коринфскому","Дорическому","Ионическому","Тосканскому"],correct:1,why:"Парфенон является знаменитым примером дорической архитектуры."},
+ {building:"parthenon",q:"Что такое капитель?",a:["Верхняя часть колонны","Фундамент здания","Кровля","Лестница"],correct:0,why:"Капитель завершает колонну и поддерживает верхние элементы."},
+ {building:"colosseum",q:"В каком городе находится Колизей?",a:["Афины","Каир","Рим","Александрия"],correct:2,why:"Колизей расположен в Риме."},
+ {building:"colosseum",q:"Какой архитектурный элемент широко применялся в Колизее?",a:["Арка","Стеклянная стена","Деревянный купол","Лифтовая шахта"],correct:0,why:"Римляне широко использовали арки в амфитеатрах."},
+ {building:"castle",q:"Какую функцию выполняли крепостные стены?",a:["Защита замка","Освещение комнат","Хранение воды","Украшение сада"],correct:0,why:"Крепостные стены обеспечивали оборону."},
+ {building:"castle",q:"Для чего предназначалась главная башня замка?",a:["Для обороны и проживания","Для выращивания растений","Для торговли зерном","Для театра"],correct:0,why:"Главная башня могла служить оборонительным и жилым центром."}
 ];
 
-function nextStage() {
-  insideMode = false;
-  frontWalls.forEach(wall => wall.visible = true);
-  interiorGroup.visible = false;
+let quiz=[];
+let quizIndex=0;
+let quizScore=0;
 
-  currentStage++;
-
-  if (currentStage > 14) currentStage = 1;
-
-  courses.forEach((course, index) => {
-    course.visible = index < currentStage;
-  });
-
-  const stageIndex = Math.min(
-    Math.floor((currentStage - 1) / 3),
-    stages.length - 1
-  );
-
-  description.innerHTML =
-    "<b>Строительство пирамиды</b><br>" +
-    stages[stageIndex] +
-    "<br><br>Открыто рядов: " + currentStage + " из 14.";
+function openQuiz(){
+ quiz=quizQuestions.slice().sort(()=>Math.random()-.5);
+ quizIndex=0;
+ quizScore=0;
+ document.getElementById("modal").style.display="flex";
+ document.getElementById("closeModal").style.display="none";
+ showQuestion();
 }
 
-function resetPyramid() {
-  showOutside();
+function showQuestion(){
+ const q=quiz[quizIndex];
+ document.getElementById("modalTitle").textContent=
+ "Тест · Вопрос "+(quizIndex+1)+" из "+quiz.length;
+ document.getElementById("modalText").textContent=q.q;
+ const answers=document.getElementById("answers");
+ answers.innerHTML="";
+ q.a.forEach((answer,i)=>{
+  const btn=document.createElement("button");
+  btn.textContent=answer;
+  btn.onclick=()=>answerQuestion(i);
+  answers.appendChild(btn);
+ });
 }
 
-function startGame() {
-  document.getElementById("intro").style.display = "none";
+function answerQuestion(choice){
+ const q=quiz[quizIndex];
+ const correct=choice===q.correct;
+ if(correct) quizScore++;
+ const answers=document.getElementById("answers");
+ answers.innerHTML="<p>"+(correct?"Правильно!":"Неправильно.")+
+ "</p><p>"+q.why+"</p>";
+ const btn=document.createElement("button");
+ btn.textContent=quizIndex===quiz.length-1?"Завершить тест":"Следующий вопрос";
+ btn.onclick=()=>{
+  quizIndex++;
+  if(quizIndex<quiz.length) showQuestion();
+  else finishQuiz();
+ };
+ answers.appendChild(btn);
 }
 
-const scene = document.querySelector("a-scene");
+function finishQuiz(){
+ const percent=Math.round(quizScore/quiz.length*100);
+ const points=quizScore*5;
+ data.points+=points;
+ data.tests["general"]=Math.max(data.tests["general"]||0,percent);
+ checkAchievements();
+ save();
+ document.getElementById("modalTitle").textContent="Результат тестирования";
+ document.getElementById("modalText").innerHTML=
+ "Правильных ответов: "+quizScore+" из "+quiz.length+
+ "<br>Результат: "+percent+"%"+
+ "<br>Получено очков: "+points+
+ "<br><br>"+(percent>=90?"Отлично!":percent>=75?"Хорошо!":percent>=60?"Удовлетворительно.":"Повтори материал и попробуй ещё раз.");
+ document.getElementById("answers").innerHTML="";
+ document.getElementById("closeModal").style.display="inline-block";
+}
 
-scene.addEventListener("loaded", function() {
-  buildPyramid();
-  buildInterior();
-});
+/* ---------------- ДОСТИЖЕНИЯ ---------------- */
 
-// Начальная настройка после загрузки
-window.addEventListener("load", function() {
-  setTimeout(function() {
-    if (courses.length === 0) {
-      buildPyramid();
-      buildInterior();
-    }
-  }, 1000);
+const achievements=[
+ ["Начинающий археолог",()=>data.visited.length>=1],
+ ["Исследователь пяти эпох",()=>data.visited.length>=5],
+ ["Внимательный исследователь",()=>data.learned.length>=20],
+ ["Мастер реконструкции",()=>data.stage===12],
+ ["Знаток истории",()=>data.tests.general>=80],
+ ["Отличник архитектуры",()=>data.tests.general===100],
+ ["Великий исследователь древних сооружений",()=>data.visited.length>=5&&data.tests.general>=90&&data.learned.length>=20]
+];
+
+function checkAchievements(){
+ achievements.forEach(([name,condition])=>{
+  if(condition()&&!data.achievements.includes(name)){
+   data.achievements.push(name);
+   data.points+=25;
+  }
+ });
+}
+
+function showAchievements(){
+ checkAchievements();
+ save();
+ document.getElementById("modalTitle").textContent="Мои достижения";
+ let html="<p>Получено: "+data.achievements.length+" из "+achievements.length+"</p>";
+ achievements.forEach(([name,condition])=>{
+  const unlocked=data.achievements.includes(name);
+  html+="<p>"+(unlocked?"🏆":"🔒")+" <b>"+name+"</b><br><span class='small'>"+
+  (unlocked?"Получено":"Пока не открыто")+"</span></p>";
+ });
+ document.getElementById("modalText").innerHTML=html;
+ document.getElementById("answers").innerHTML="";
+ document.getElementById("closeModal").style.display="inline-block";
+ document.getElementById("modal").style.display="flex";
+}
+
+/* ---------------- ЗАПУСК ---------------- */
+
+function startGame(){
+ document.getElementById("menu").classList.add("hidden");
+ document.getElementById("hud").classList.remove("hidden");
+ document.getElementById("hint").classList.remove("hidden");
+ selectBuilding("pyramid");
+ updateHUD();
+}
+
+function backToMenu(){
+ document.getElementById("menu").classList.remove("hidden");
+ document.getElementById("hud").classList.add("hidden");
+ document.getElementById("hint").classList.add("hidden");
+}
+
+scene.addEventListener("loaded",()=>{
+ for(const key in buildings){
+  buildings[key].el.setAttribute("visible",key==="pyramid");
+ }
+ updateHUD();
 });
 </script>
-
 </body>
 </html>
