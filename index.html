@@ -1,47 +1,127 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Анатомия древних сооружений</title>
-  <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
-  <style>
-    body { margin: 0; font-family: Arial, sans-serif; }
-    #intro {
-      position: fixed; z-index: 10; inset: 0;
-      display: flex; align-items: center; justify-content: center;
-      background: linear-gradient(#17130fee,#302013ee);
-      color: white; text-align: center;
-    }
-    #panel {
-      max-width: 480px; padding: 30px;
-      background: #292016; border: 1px solid #b58a4b;
-      border-radius: 14px;
-    }
-    button {
-      background: #b58a4b; color: #17130f;
-      padding: 13px 22px; border: 0;
-      border-radius: 7px; cursor: pointer; font-weight: bold;
-    }
-    #hint {
-      position: fixed; z-index: 5; bottom: 15px;
-      left: 15px; color: white; background: #17130fcc;
-      padding: 12px; border-radius: 8px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Анатомия древних сооружений VR</title>
+
+<script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #17130f;
+}
+
+#intro {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(#17130fee,#302013ee);
+  color: white;
+  text-align: center;
+}
+
+#introPanel {
+  max-width: 500px;
+  padding: 35px;
+  background: #292016;
+  border: 1px solid #b58a4b;
+  border-radius: 14px;
+}
+
+button {
+  background: #b58a4b;
+  color: #17130f;
+  border: 0;
+  border-radius: 6px;
+  padding: 11px 15px;
+  margin: 4px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #e0bd7e;
+}
+
+#controls {
+  position: fixed;
+  z-index: 10;
+  top: 12px;
+  left: 12px;
+  max-width: 340px;
+  padding: 12px;
+  color: white;
+  background: #17130fe8;
+  border: 1px solid #9c7848;
+  border-radius: 9px;
+}
+
+#controls h3 {
+  margin: 4px 0 8px;
+  color: #e4c28c;
+}
+
+#description {
+  margin-top: 10px;
+  padding: 9px;
+  background: #403020;
+  border-radius: 6px;
+  line-height: 1.4;
+  font-size: 13px;
+}
+
+#hint {
+  position: fixed;
+  z-index: 5;
+  bottom: 12px;
+  left: 12px;
+  color: white;
+  background: #17130fdd;
+  padding: 10px;
+  border-radius: 7px;
+}
+
+.hidden { display: none !important; }
+</style>
 </head>
+
 <body>
 
 <div id="intro">
-  <div id="panel">
+  <div id="introPanel">
     <h1>АНАТОМИЯ ДРЕВНИХ СООРУЖЕНИЙ</h1>
-    <p>Образовательная историческая VR-игра</p>
-    <p>Исследуй архитектуру Египта, Греции, Рима и Средневековья.</p>
+    <h2>Великая пирамида Хеопса</h2>
+    <p>Исследуй архитектуру Древнего Египта.</p>
+    <p>Изучи внутренние камеры, коридоры и этапы строительства.</p>
     <button onclick="startGame()">Начать исследование</button>
   </div>
 </div>
 
-<div id="hint">WASD — движение | Мышь — осмотр | E — изучить</div>
+<div id="controls">
+  <h3>ПИРАМИДА ХЕОПСА</h3>
+
+  <button onclick="showOutside()">Снаружи</button>
+  <button onclick="showInside()">Внутри</button>
+  <button onclick="nextStage()">Строительство</button>
+  <button onclick="resetPyramid()">Сброс</button>
+
+  <div id="description">
+    Режим внешнего осмотра. Изучи пирамиду.
+  </div>
+</div>
+
+<div id="hint">
+  WASD — движение | Мышь — осмотр | VR — кнопка очков
+</div>
 
 <a-scene
   renderer="colorManagement: true; physicallyCorrectLights: true"
@@ -49,130 +129,330 @@
   background="color: #b7a18a"
   vr-mode-ui="enabled: true">
 
-  <a-assets>
-    <a-mixin id="stone"
-      material="color: #b6a080; roughness: 0.95"
-      shadow="cast: true; receive: true">
-    </a-mixin>
-  </a-assets>
+  <a-entity light="type: ambient; intensity: 0.65"></a-entity>
 
-  <!-- Освещение -->
-  <a-entity light="type: ambient; intensity: 0.7"></a-entity>
-  <a-entity light="type: directional; intensity: 1.4; castShadow: true"
-            position="-8 12 6"></a-entity>
-
-  <!-- Пол -->
-  <a-plane rotation="-90 0 0" width="100" height="100"
-           material="color: #8a725a; roughness: 1"
-           shadow="receive: true"></a-plane>
-
-  <!-- Центральный зал -->
-  <a-cylinder position="0 0.1 0" radius="12" height="0.2"
-              material="color: #9a8063"></a-cylinder>
-
-  <a-cylinder position="0 5 -12" radius="0.5" height="10"
-              mixin="stone"></a-cylinder>
-  <a-cylinder position="-8 5 -8" radius="0.5" height="10"
-              mixin="stone"></a-cylinder>
-  <a-cylinder position="8 5 -8" radius="0.5" height="10"
-              mixin="stone"></a-cylinder>
-  <a-cylinder position="-8 5 8" radius="0.5" height="10"
-              mixin="stone"></a-cylinder>
-  <a-cylinder position="8 5 8" radius="0.5" height="10"
-              mixin="stone"></a-cylinder>
-
-  <!-- Стены академии -->
-  <a-box position="0 5 -13" width="28" height="10" depth="1"
-         material="color: #80684f"></a-box>
-  <a-box position="-13 5 0" width="1" height="10" depth="28"
-         material="color: #80684f"></a-box>
-  <a-box position="13 5 0" width="1" height="10" depth="28"
-         material="color: #80684f"></a-box>
-
-  <!-- Пирамида Хеопса -->
-  <a-entity id="pyramid" position="-7 0 -5"
-            class="interactive" data-info="Великая пирамида Хеопса">
-    <a-cone position="0 3 0" radius-bottom="3.4" radius-top="0"
-            height="6" segments-radial="4"
-            rotation="0 45 0"
-            material="color: #d5b77f; roughness: 1"
-            shadow="cast: true"></a-cone>
-    <a-cylinder position="0 0.15 0" radius="3.5" height="0.3"
-                material="color: #b79a70"></a-cylinder>
+  <a-entity
+    light="type: directional; intensity: 1.7; castShadow: true"
+    position="-8 15 8">
   </a-entity>
+
+  <a-entity
+    light="type: point; intensity: 1.5; distance: 20"
+    position="-7 5 -5">
+  </a-entity>
+
+  <!-- Земля -->
+  <a-plane
+    rotation="-90 0 0"
+    width="150"
+    height="150"
+    material="color: #a18a6b; roughness: 1"
+    shadow="receive: true">
+  </a-plane>
+
+  <!-- Пустыня -->
+  <a-sky color="#c8ad88"></a-sky>
+
+  <!-- Далёкие скалистые холмы -->
+  <a-dodecahedron
+    position="-25 2 -35"
+    radius="12"
+    material="color: #80694f">
+  </a-dodecahedron>
+
+  <a-dodecahedron
+    position="25 2 -40"
+    radius="15"
+    material="color: #927655">
+  </a-dodecahedron>
+
+  <!-- Платформа -->
+  <a-cylinder
+    position="-7 0.1 -5"
+    radius="8"
+    height="0.3"
+    material="color: #8a7355">
+  </a-cylinder>
+
+  <!-- Пирамида создаётся программно -->
+  <a-entity id="pyramidRoot" position="-7 0.25 -5"></a-entity>
 
   <!-- Греческий храм -->
-  <a-entity id="parthenon" position="7 0 -5"
-            class="interactive" data-info="Парфенон">
-    <a-box position="0 2.8 0" width="7" height="0.7" depth="4"
-           material="color: #d2c3a5"></a-box>
-    <a-box position="0 4.8 0" width="7.4" height="0.5" depth="4.4"
-           material="color: #e0d1b5"></a-box>
-    <a-cone position="0 5.8 0" radius-bottom="4" radius-top="0"
-            height="2" segments-radial="3"
+  <a-entity position="12 0 -12">
+    <a-box position="0 0.3 0" width="9" height="0.6" depth="6"
+           material="color: #c5b69c"></a-box>
+
+    <a-box position="0 4.3 0" width="9" height="0.7" depth="6"
+           material="color: #d8c9ae"></a-box>
+
+    <a-cone position="0 5.5 0"
+            radius-bottom="5"
+            radius-top="0"
+            height="2.5"
+            segments-radial="3"
             rotation="0 30 0"
-            material="color: #c7b79b"></a-cone>
-    <a-cylinder position="-2.8 1.7 1.5" radius="0.28" height="3.4"
-                material="color: #e4d8c1"></a-cylinder>
-    <a-cylinder position="-0.9 1.7 1.5" radius="0.28" height="3.4"
-                material="color: #e4d8c1"></a-cylinder>
-    <a-cylinder position="0.9 1.7 1.5" radius="0.28" height="3.4"
-                material="color: #e4d8c1"></a-cylinder>
-    <a-cylinder position="2.8 1.7 1.5" radius="0.28" height="3.4"
-                material="color: #e4d8c1"></a-cylinder>
+            material="color: #b6a68c">
+    </a-cone>
+
+    <a-cylinder position="-3 2.3 2"
+                 radius="0.35" height="4"
+                 material="color: #e0d3bc"></a-cylinder>
+    <a-cylinder position="-1 2.3 2"
+                 radius="0.35" height="4"
+                 material="color: #e0d3bc"></a-cylinder>
+    <a-cylinder position="1 2.3 2"
+                 radius="0.35" height="4"
+                 material="color: #e0d3bc"></a-cylinder>
+    <a-cylinder position="3 2.3 2"
+                 radius="0.35" height="4"
+                 material="color: #e0d3bc"></a-cylinder>
   </a-entity>
 
-  <!-- Информационная надпись -->
-  <a-text value="АКАДЕМИЯ ДРЕВНЕЙ АРХИТЕКТУРЫ"
-          position="0 8 -11" align="center"
-          color="#f1d5a0" width="15"></a-text>
-
-  <a-text value="ЕГИПЕТ" position="-7 7 -5"
-          align="center" color="#fff0c8" width="7"></a-text>
-  <a-text value="ГРЕЦИЯ" position="7 7 -5"
-          align="center" color="#fff0c8" width="7"></a-text>
-
   <!-- Игрок -->
-  <a-entity id="player" position="0 0 10">
-    <a-camera position="0 1.6 0" look-controls wasd-controls>
-      <a-cursor color="#d5ad69" fuse="false"></a-cursor>
+  <a-entity id="player" position="-7 0 10">
+    <a-camera
+      position="0 1.6 0"
+      look-controls
+      wasd-controls>
+      <a-cursor
+        color="#e5bd76"
+        fuse="false">
+      </a-cursor>
     </a-camera>
   </a-entity>
 
 </a-scene>
 
 <script>
-  function startGame() {
-    document.getElementById("intro").style.display = "none";
-  }
+const root = document.getElementById("pyramidRoot");
+const description = document.getElementById("description");
 
-  document.addEventListener("keydown", function(event) {
-    if (event.key.toLowerCase() === "e") {
-      const scene = document.querySelector("a-scene");
-      const camera = scene.camera;
-      if (!camera) return;
+let courses = [];
+let frontWalls = [];
+let interiorGroup;
+let currentStage = 14;
+let insideMode = false;
 
-      const origin = new THREE.Vector3();
-      const direction = new THREE.Vector3();
-      camera.getWorldPosition(origin);
-      camera.getWorldDirection(direction);
+const stoneColors = [
+  "#c9ad7d",
+  "#bfa276",
+  "#d0b587",
+  "#b89a6d",
+  "#d5bc91"
+];
 
-      const raycaster = new THREE.Raycaster(origin, direction, 0, 12);
-      const objects = [];
-      scene.querySelectorAll(".interactive").forEach(el => {
-        el.object3D.traverse(obj => {
-          if (obj.isMesh) objects.push(obj);
-        });
-      });
+function makeBox(parent, x, y, z, w, h, d, color) {
+  const geometry = new THREE.BoxGeometry(w, h, d);
 
-      const hits = raycaster.intersectObjects(objects, false);
-      if (hits.length) {
-        const parent = hits[0].object.el;
-        const target = parent && parent.closest(".interactive");
-        if (target) alert(target.getAttribute("data-info"));
-      }
-    }
+  const material = new THREE.MeshStandardMaterial({
+    color: color,
+    roughness: 0.95
   });
+
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.position.set(x, y, z);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  parent.add(mesh);
+  return mesh;
+}
+
+// Создание каменных рядов пирамиды
+function buildPyramid() {
+  for (let i = 0; i < 14; i++) {
+    const group = new THREE.Group();
+    const width = 10 - i * 0.62;
+    const height = 0.55;
+    const thickness = 0.55;
+    const y = i * height + height / 2;
+    const color = stoneColors[i % stoneColors.length];
+
+    // Левая стена
+    makeBox(group,
+      -width / 2 + thickness / 2,
+      y, 0,
+      thickness, height, width,
+      color
+    );
+
+    // Правая стена
+    makeBox(group,
+      width / 2 - thickness / 2,
+      y, 0,
+      thickness, height, width,
+      color
+    );
+
+    // Задняя стена
+    makeBox(group,
+      0, y,
+      -width / 2 + thickness / 2,
+      width, height, thickness,
+      color
+    );
+
+    // Передняя стена — отдельная, чтобы её можно было открыть
+    const front = new THREE.Group();
+
+    makeBox(front,
+      0, y,
+      width / 2 - thickness / 2,
+      width, height, thickness,
+      color
+    );
+
+    group.add(front);
+    frontWalls.push(front);
+
+    root.object3D.add(group);
+    courses.push(group);
+  }
+}
+
+// Внутренние помещения
+function buildInterior() {
+  interiorGroup = new THREE.Group();
+
+  const stone = "#92795c";
+  const floor = "#c1a47b";
+
+  // Главный внутренний коридор
+  makeBox(interiorGroup, 0, 1.2, 1.4,
+    1.5, 0.2, 6, floor);
+
+  makeBox(interiorGroup, -0.8, 1.8, 1.4,
+    0.2, 1.2, 6, stone);
+
+  makeBox(interiorGroup, 0.8, 1.8, 1.4,
+    0.2, 1.2, 6, stone);
+
+  makeBox(interiorGroup, 0, 2.4, 1.4,
+    1.8, 0.2, 6, stone);
+
+  // Большая галерея
+  const gallery = makeBox(
+    interiorGroup, 0, 3.1, -1.1,
+    1.5, 0.2, 3.5, "#a58a65"
+  );
+  gallery.rotation.x = -0.25;
+
+  // Камера фараона
+  makeBox(interiorGroup, 0, 1.2, -3.2,
+    3.2, 0.2, 3.5, floor);
+
+  makeBox(interiorGroup, -1.6, 2, -3.2,
+    0.2, 1.6, 3.5, stone);
+
+  makeBox(interiorGroup, 1.6, 2, -3.2,
+    0.2, 1.6, 3.5, stone);
+
+  makeBox(interiorGroup, 0, 2.8, -3.2,
+    3.2, 0.2, 3.5, stone);
+
+  makeBox(interiorGroup, 0, 1.5, -4.9,
+    3.2, 0.8, 0.2, stone);
+
+  // Саркофаг
+  makeBox(interiorGroup, 0, 1.65, -3.2,
+    1.6, 0.65, 0.8, "#806e56");
+
+  // Подземная камера
+  makeBox(interiorGroup, 0, -1.1, 0,
+    3, 0.2, 3, "#78634d");
+
+  // Информационная подсветка
+  const light = new THREE.PointLight(0xffc078, 2, 12);
+  light.position.set(0, 2, -2);
+  interiorGroup.add(light);
+
+  root.object3D.add(interiorGroup);
+  interiorGroup.visible = false;
+}
+
+// Управление режимами
+function showOutside() {
+  insideMode = false;
+
+  frontWalls.forEach(wall => wall.visible = true);
+  interiorGroup.visible = false;
+
+  description.innerHTML =
+    "Внешний вид пирамиды. Осмотри каменные блоки и форму сооружения.";
+
+  courses.forEach(course => course.visible = true);
+  currentStage = 14;
+}
+
+function showInside() {
+  insideMode = true;
+
+  frontWalls.forEach(wall => wall.visible = false);
+  interiorGroup.visible = true;
+
+  courses.forEach(course => course.visible = true);
+
+  description.innerHTML =
+    "Внутренний разрез: исследуй коридор, Большую галерею и камеру фараона.";
+}
+
+// Этапы строительства
+const stages = [
+  "Этап 1. Подготовка площадки и выравнивание основания.",
+  "Этап 2. Начало укладки первых каменных блоков.",
+  "Этап 3. Возведение нижних рядов каменной кладки.",
+  "Этап 4. Постепенное сужение конструкции к вершине.",
+  "Этап 5. Создание верхних рядов и завершение формы.",
+  "Этап 6. Завершённая каменная конструкция пирамиды."
+];
+
+function nextStage() {
+  insideMode = false;
+  frontWalls.forEach(wall => wall.visible = true);
+  interiorGroup.visible = false;
+
+  currentStage++;
+
+  if (currentStage > 14) currentStage = 1;
+
+  courses.forEach((course, index) => {
+    course.visible = index < currentStage;
+  });
+
+  const stageIndex = Math.min(
+    Math.floor((currentStage - 1) / 3),
+    stages.length - 1
+  );
+
+  description.innerHTML =
+    "<b>Строительство пирамиды</b><br>" +
+    stages[stageIndex] +
+    "<br><br>Открыто рядов: " + currentStage + " из 14.";
+}
+
+function resetPyramid() {
+  showOutside();
+}
+
+function startGame() {
+  document.getElementById("intro").style.display = "none";
+}
+
+const scene = document.querySelector("a-scene");
+
+scene.addEventListener("loaded", function() {
+  buildPyramid();
+  buildInterior();
+});
+
+// Начальная настройка после загрузки
+window.addEventListener("load", function() {
+  setTimeout(function() {
+    if (courses.length === 0) {
+      buildPyramid();
+      buildInterior();
+    }
+  }, 1000);
+});
 </script>
 
 </body>
